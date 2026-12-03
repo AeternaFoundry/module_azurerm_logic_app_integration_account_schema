@@ -22,6 +22,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.logic_app_integration_account_schemas : (
+        (length(v.name) >= 0 && length(v.name) <= 80) && (can(regex("^[A-Za-z0-9-()._]+$", v.name)))
+      )
+    ])
+    error_message = "all of: must be between 0 and 80 characters; contains only letters, numbers, dots, parentheses, hyphens and underscores"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.logic_app_integration_account_schemas : (
         length(v.resource_group_name) <= 90
       )
     ])
@@ -46,6 +54,22 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.logic_app_integration_account_schemas : (
+        can(regex("^[-\\w._()]+$", v.resource_group_name))
+      )
+    ])
+    error_message = "[from resourcegroups.ValidateName: must match ^[-\\w._()]+$]"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.logic_app_integration_account_schemas : (
+        can(regex("^[\\w-().]{1,80}$", v.integration_account_name))
+      )
+    ])
+    error_message = "Integration name can contain only letters, numbers, '_','-', '(', ')' or '.'"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.logic_app_integration_account_schemas : (
         length(v.content) > 0
       )
     ])
@@ -59,6 +83,6 @@ EOT
     ])
     error_message = "must be valid JSON"
   }
-  # Note: 5 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 2 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
